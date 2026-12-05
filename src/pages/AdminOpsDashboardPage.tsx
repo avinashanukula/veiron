@@ -340,7 +340,7 @@ export const AdminOpsDashboardPage: React.FC<AdminOpsDashboardPageProps> = ({ on
             <Users size={14} />
             <span>Applicant Clearance ({users.length})</span>
             {pendingCount > 0 && (
-              <span className="px-1.5 py-0.2 bg-amber-500 text-white text-[9px] rounded-full">
+              <span className="px-1.5 py-0.5 bg-amber-500 text-white text-[9px] rounded-full">
                 {pendingCount}
               </span>
             )}
@@ -543,7 +543,7 @@ export const AdminOpsDashboardPage: React.FC<AdminOpsDashboardPageProps> = ({ on
                           <span className="font-mono text-xs font-bold text-[#111111]">
                             {m.sender}
                           </span>
-                          <span className="px-1.5 py-0.2 bg-[#F4F4F1] border border-[#E2E2DC] text-[9px] font-mono text-[#88887F] uppercase">
+                          <span className="px-1.5 py-0.5 bg-[#F4F4F1] border border-[#E2E2DC] text-[9px] font-mono text-[#88887F] uppercase">
                             {m.category}
                           </span>
                         </div>
@@ -697,7 +697,7 @@ export const AdminOpsDashboardPage: React.FC<AdminOpsDashboardPageProps> = ({ on
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-                      <span className="px-1.5 py-0.2 bg-white border border-[#E2E2DC] text-[#111111] font-semibold uppercase">
+                      <span className="px-1.5 py-0.5 bg-white border border-[#E2E2DC] text-[#111111] font-semibold uppercase">
                         {rev.category}
                       </span>
                       <span className="text-[#88887F]">

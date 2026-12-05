@@ -11,13 +11,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const [submitted, setSubmitted] = useState(false);
   const [formState, setFormState] = useState({
     institution: '',
-    type: 'Hedge Fund / Quantitative Asset Manager',
+    type: 'Hedge Fund / Asset Manager',
     email: '',
     message: ''
   });
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText('avianukula@gmail.com');
+    navigator.clipboard.writeText('teamveiron@gmail.com');
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
   };
@@ -71,10 +71,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#E2E2DC]">
               <div>
                 <div className="font-mono text-xs text-[#88887F] uppercase tracking-wider">
-                  Primary Direct Channel
+                  Team Veiron · Primary Direct Channel
                 </div>
                 <div className="text-sm text-[#474540] mt-0.5 font-sans">
-                  Direct correspondence with the engineering and research team:
+                  Direct correspondence with Team Veiron engineering and research:
                 </div>
               </div>
               <div className="font-mono text-xs text-[#88887F]">
@@ -85,14 +85,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             {/* Email Address Display */}
             <div className="p-6 bg-[#F4F4F1] border border-[#E2E2DC] flex flex-col md:flex-row items-center justify-between gap-6">
               <a
-                href="mailto:avianukula@gmail.com"
+                href="mailto:teamveiron@gmail.com"
                 className="flex items-center gap-4 text-xl sm:text-2xl font-mono text-[#111111] hover:text-[#FF4F00] transition-colors break-all group"
               >
                 <div className="p-3 bg-white border border-[#E2E2DC] text-[#FF4F00] group-hover:scale-105 transition-transform">
                   <Mail size={22} />
                 </div>
                 <span className="underline underline-offset-4 decoration-[#E2E2DC] group-hover:decoration-[#FF4F00]">
-                  avianukula@gmail.com
+                  teamveiron@gmail.com
                 </span>
               </a>
 
@@ -115,7 +115,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 </button>
 
                 <a
-                  href="mailto:avianukula@gmail.com?subject=Veiron%20Institutional%20Inquiry"
+                  href="mailto:teamveiron@gmail.com?subject=Veiron%20Institutional%20Inquiry"
                   className="px-5 py-2.5 bg-[#FF4F00] hover:bg-[#E54500] text-white font-mono text-xs font-medium tracking-wider rounded-full shadow-md shadow-[#FF4F00]/20 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
                 >
                   <span>WRITE EMAIL</span>
@@ -175,8 +175,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   Thank you. Our institutional team has received your inquiry. We will contact you at <span className="font-semibold text-[#111111]">{formState.email || 'your email'}</span> within 24 hours.
                 </p>
                 <div className="pt-2">
-                  <a href="mailto:avianukula@gmail.com" className="text-xs text-[#FF4F00] underline">
-                    Send supplementary material to avianukula@gmail.com
+                  <a href="mailto:teamveiron@gmail.com" className="text-xs text-[#FF4F00] underline">
+                    Send supplementary material to teamveiron@gmail.com
                   </a>
                 </div>
               </div>

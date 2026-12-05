@@ -21,8 +21,8 @@ export const HorizonBanner: React.FC<HorizonBannerProps> = ({
   indexNumber = "15"
 }) => {
   return (
-    <section className="w-full bg-[#111110] border-y border-[#2C2C29] text-[#8F8F87] select-none">
-      <div className="max-w-[1120px] mx-auto flex flex-col md:flex-row">
+    <section className="relative z-[35] w-full bg-[#111110] border-y border-[#2C2C29] text-[#8F8F87] select-none">
+      <div className="max-w-[1120px] mx-auto lg:border-x lg:border-[#2C2C29] flex flex-col md:flex-row">
         
         {/* Left Index Number Rail matching inspo */}
         <div className="hidden md:flex w-24 border-r border-[#2C2C29] p-8 shrink-0 flex-col justify-between">

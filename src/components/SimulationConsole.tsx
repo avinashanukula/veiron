@@ -216,9 +216,10 @@ export const SimulationConsole: React.FC = () => {
         <div className="p-8 sm:p-14 flex flex-col items-center justify-center space-y-4 bg-[#111110]">
           <AsciiLoader
             variant="card"
+            theme="dark"
             label={`RUNNING ADVERSARIAL DIALECTIC ON [TEST RUN 0${selectedScenarioIndex + 1}]...`}
             durationMs={600}
-            className="max-w-lg w-full bg-[#1A1A18] border-[#2C2C29] text-white"
+            className="max-w-lg w-full"
           />
         </div>
       ) : (

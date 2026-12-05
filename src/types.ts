@@ -3,6 +3,7 @@ export type Page =
   | 'aakashavani' 
   | 'products'
   | 'swarmic'
+  | 'blog'
   | 'beta-dashboard'
   | 'admin-ops'
   | 'approach' 

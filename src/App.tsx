@@ -13,6 +13,7 @@ import { HomePage } from './pages/HomePage';
 import { AakashavaniPage } from './pages/AakashavaniPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { SwarmicComingSoonPage } from './pages/SwarmicComingSoonPage';
+import { BlogPage } from './pages/BlogPage';
 import { ApproachPage } from './pages/ApproachPage';
 import { ApplicationsPage } from './pages/ApplicationsPage';
 import { AboutPage } from './pages/AboutPage';
@@ -44,6 +45,8 @@ function AppContent() {
     // Products
     if (cleanPath === '/products') return 'products';
     if (cleanPath === '/swarmic') return 'swarmic';
+    // Blogs & Research Dispatches
+    if (cleanPath === '/blog' || cleanPath === '/blogs' || cleanPath.startsWith('/blog/') || cleanPath.startsWith('/blogs/')) return 'blog';
     // Support both /aakashavani and /akashavani routes
     if (cleanPath === '/aakashavani' || cleanPath === '/akashavani') return 'aakashavani';
     if (cleanPath === '/live' || cleanPath === '/preview' || cleanPath === '/preview-beta') return 'aakashavani';
@@ -62,6 +65,7 @@ function AppContent() {
       case 'admin-ops': return '/veiron-ops-9x2f8b1a';
       case 'products': return '/products';
       case 'swarmic': return '/swarmic';
+      case 'blog': return '/blog';
       case 'aakashavani': return '/aakashavani';
       case 'approach': return '/approach';
       case 'applications': return '/applications';
@@ -79,6 +83,7 @@ function AppContent() {
       case 'admin-ops': return 'Veiron Ops Control — Administration Terminal';
       case 'products': return 'Products | VEIRON';
       case 'swarmic': return 'Swarmic — Coming Soon | VEIRON';
+      case 'blog': return 'Veiron Research & Blogs | VEIRON';
       case 'aakashavani': return 'Aakashavani — Financial World Model | VEIRON';
       case 'approach': return 'The World-Model Approach | VEIRON';
       case 'applications': return 'Institutional Applications | VEIRON';
@@ -93,6 +98,7 @@ function AppContent() {
   const [currentPage, setCurrentPage] = useState<Page>(() => {
     return getPageFromPath(window.location.pathname);
   });
+  const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname);
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
   const [transitionLabel, setTransitionLabel] = useState<string>('SYNCHRONIZING WORLD MODEL...');
 
@@ -121,6 +127,7 @@ function AppContent() {
     const handlePopState = () => {
       const page = getPageFromPath(window.location.pathname);
       setCurrentPage(page);
+      setCurrentPath(window.location.pathname);
       document.title = getTitleFromPage(page);
     };
 
@@ -135,7 +142,7 @@ function AppContent() {
     }
   }, [hasIncomingOAuth, currentUser]);
 
-  const handleNavigate = (page: Page) => {
+  const handleNavigate = (page: Page, customPath?: string) => {
     // Run Authentication & Authorization Middleware
     const middlewareResult = executeAuthMiddleware(page, currentUser);
     if (!middlewareResult.isAllowed) {
@@ -149,11 +156,12 @@ function AppContent() {
       }
     }
 
-    if (page === currentPage) return;
+    const path = customPath || getPathFromPage(page);
+    if (page === currentPage && window.location.pathname === path) return;
     setTransitionLabel(`RESOLVING VEIRON [${page.toUpperCase()}] RECURSIVE STATE...`);
     setIsTransitioning(true);
     setCurrentPage(page);
-    const path = getPathFromPage(page);
+    setCurrentPath(path);
     if (window.location.pathname !== path) {
       window.history.pushState(null, '', path);
     }
@@ -196,6 +204,7 @@ function AppContent() {
         {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
         {currentPage === 'products' && <ProductsPage onNavigate={handleNavigate} />}
         {currentPage === 'swarmic' && <SwarmicComingSoonPage onNavigate={handleNavigate} />}
+        {currentPage === 'blog' && <BlogPage onNavigate={handleNavigate} currentPath={currentPath} />}
         {currentPage === 'aakashavani' && <AakashavaniPage onNavigate={handleNavigate} />}
         {currentPage === 'beta-dashboard' && <BetaDashboardPage onNavigate={handleNavigate} />}
         {currentPage === 'admin-ops' && <AdminOpsDashboardPage onNavigate={handleNavigate} />}

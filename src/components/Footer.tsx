@@ -12,14 +12,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const [copied, setCopied] = useState(false);
 
   const copyEmail = () => {
-    navigator.clipboard.writeText('avianukula@gmail.com');
+    navigator.clipboard.writeText('teamveiron@gmail.com');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <footer className="w-full bg-[#111110] border-t border-[#2C2C29] text-[#8F8F87] pt-16 pb-28 sm:pb-36 font-sans">
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
+    <footer className="relative z-[35] w-full bg-[#111110] border-t border-[#2C2C29] text-[#8F8F87] pt-16 pb-28 sm:pb-36 font-sans">
+      <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:border-x lg:border-[#2C2C29]">
         {/* Main Grid Columns matching Overview design system */}
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8 pb-16 border-b border-[#2C2C29]">
           {/* Brand Mark Column */}
@@ -113,6 +113,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <button
+                  onClick={() => onNavigate('blog')}
+                  className="hover:text-white transition-colors cursor-pointer text-left"
+                >
+                  Research Blog
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onNavigate('about')}
                   className="hover:text-white transition-colors cursor-pointer text-left"
                 >
@@ -169,13 +177,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Inquiries
             </div>
             <p className="text-[11px] text-[#8F8F87]">
-              Direct communication for institutions:
+              Team Veiron direct correspondence:
             </p>
             <a
-              href="mailto:avianukula@gmail.com"
+              href="mailto:teamveiron@gmail.com"
               className="text-white hover:text-[#E5182B] transition-colors break-all font-mono text-xs block"
             >
-              avianukula@gmail.com
+              teamveiron@gmail.com
             </a>
             <div className="pt-1">
               <button

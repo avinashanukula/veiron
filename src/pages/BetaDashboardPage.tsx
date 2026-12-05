@@ -524,7 +524,7 @@ export const BetaDashboardPage: React.FC<BetaDashboardPageProps> = ({ onNavigate
                       {rev.title}
                     </div>
 
-                    <div className="inline-block px-1.5 py-0.2 bg-[#F4F4F1] border border-[#E2E2DC] text-[9px] font-mono text-[#66665F] uppercase">
+                    <div className="inline-block px-1.5 py-0.5 bg-[#F4F4F1] border border-[#E2E2DC] text-[9px] font-mono text-[#66665F] uppercase">
                       {rev.category}
                     </div>
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Page } from '../types';
 
 interface HomePageProps {
-  onNavigate: (page: Page) => void;
+  onNavigate: (page: Page, customPath?: string) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
@@ -11,7 +11,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'VEIRON_NAVIGATE' && event.data.page) {
-        onNavigate(event.data.page as Page);
+        onNavigate(event.data.page as Page, typeof event.data.path === 'string' ? event.data.path : undefined);
       }
     };
 

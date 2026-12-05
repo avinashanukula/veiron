@@ -287,7 +287,8 @@ async function sendClearanceEmail(params: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "Veiron Institutional <onboarding@resend.dev>",
+          from: "Team Veiron <onboarding@resend.dev>",
+          reply_to: "Team Veiron <teamveiron@gmail.com>",
           to: [to.trim().toLowerCase()],
           subject: emailSubject,
           html: htmlContent,
@@ -1423,7 +1424,8 @@ You may now access live recursive world model simulations directly from the Beta
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              from: "Veiron Institutional <onboarding@resend.dev>",
+              from: "Team Veiron <onboarding@resend.dev>",
+              reply_to: "Team Veiron <teamveiron@gmail.com>",
               to: [targetTester.email],
               subject: `[Administrative Response] ${cleanSubject}`,
               html: emailHtml,
@@ -1570,7 +1572,8 @@ You may now access live recursive world model simulations directly from the Beta
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              from: "Veiron Institutional <onboarding@resend.dev>",
+              from: "Team Veiron <onboarding@resend.dev>",
+              reply_to: "Team Veiron <teamveiron@gmail.com>",
               to: [cleanEmail],
               subject: `Your Institutional Clearance Code: ${user.clearance_code}`,
               html: clearanceHtml,

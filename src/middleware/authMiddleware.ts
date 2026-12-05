@@ -41,6 +41,10 @@ export const ROUTE_POLICIES: Record<Page, RoutePolicy> = {
     requiresAuth: false,
     friendlyName: 'Swarmic — Coming Soon'
   },
+  blog: {
+    requiresAuth: false,
+    friendlyName: 'Veiron Research & Blogs'
+  },
   aakashavani: {
     requiresAuth: false, // Page is viewable, but beta features require auth
     friendlyName: 'Aakashavani Financial Intelligence Model'

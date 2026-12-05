@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 interface AsciiLoaderProps {
   label?: string;
   variant?: 'inline' | 'banner' | 'card' | 'overlay';
+  theme?: 'light' | 'dark';
   progress?: number; // 0 to 100, or undefined for indeterminate
   durationMs?: number;
   onComplete?: () => void;
@@ -16,6 +17,7 @@ const BLOCK_PULSE = [' ', '▂', '▃', '▄', '▅', '▆', '▇', '█', '▇'
 export const AsciiLoader: React.FC<AsciiLoaderProps> = ({
   label = 'RESOLVING WORLD STATE...',
   variant = 'card',
+  theme = 'light',
   progress: externalProgress,
   durationMs,
   onComplete,
@@ -135,17 +137,38 @@ export const AsciiLoader: React.FC<AsciiLoaderProps> = ({
   }
 
   // Default 'card' variant
+  const isDark = theme === 'dark';
   return (
-    <div className={`p-5 bg-white border border-[#E2E2DC] rounded-xl font-mono text-xs select-none space-y-3 shadow-sm ${className}`}>
-      <div className="flex items-center justify-between text-[#8F8F87] pb-2 border-b border-[#E2E2DC]">
+    <div
+      className={`p-5 border rounded-xl font-mono text-xs select-none space-y-3 shadow-sm ${
+        isDark
+          ? 'bg-[#1A1A18] border-[#2C2C29] text-white'
+          : 'bg-white border-[#E2E2DC] text-[#111111]'
+      } ${className}`}
+    >
+      <div
+        className={`flex items-center justify-between text-[#8F8F87] pb-2 border-b ${
+          isDark ? 'border-[#2C2C29]' : 'border-[#E2E2DC]'
+        }`}
+      >
         <div className="flex items-center gap-2">
           <span className="text-[#E5182B] font-bold text-sm">{spinner}</span>
-          <span className="font-medium text-[#111111] tracking-wide text-[11px]">{label}</span>
+          <span
+            className={`font-medium tracking-wide text-[11px] ${
+              isDark ? 'text-white' : 'text-[#111111]'
+            }`}
+          >
+            {label}
+          </span>
         </div>
         <span className="text-[11px] font-medium text-[#E5182B]">{internalProgress}%</span>
       </div>
 
-      <div className="py-1 flex items-center justify-between text-[#66665F]">
+      <div
+        className={`py-1 flex items-center justify-between ${
+          isDark ? 'text-[#8F8F87]' : 'text-[#66665F]'
+        }`}
+      >
         <span className="tracking-widest text-xs font-mono">{progressBarAscii}</span>
         <span className="text-[11px] text-[#8F8F87] font-mono">TICK {slash}</span>
       </div>
