@@ -1,59 +1,25 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import './landing.css';
+import { useRef } from 'react';
 import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from '../lib/gsap';
-import { getLenis, lockScroll, unlockScroll } from '../lib/scroll';
+import { getLenis, lockScroll, scrollToTarget, unlockScroll } from '../lib/scroll';
 import { LayeredMenu } from './LayeredMenu';
 import { Footer } from './Footer';
 import { Clip, PixelVideo } from './Media';
 import { Cylinder } from './Cylinder';
 import { AsciiLogo, AsciiReveal } from './Ascii';
 import { EntityField } from './EntityField';
+import { hasSeenPreloader, markPreloaderSeen } from './preloaderState';
 import {
-  AAKASHAVANI, ABOUT, BRAND, CAPABILITIES, COMPANY, CONTACT, DESCRIPTOR, DOMAIN_RING, HERO, MEDIA, STATEMENT, STRIP, SWARMIC, VISION, mailto,
+  ABOUT, BRAND, CAPABILITIES, COMPANY, CONTACT, DESCRIPTOR, DOMAIN_RING, MEDIA, STATEMENT, STRIP, VISION, mailto,
 } from './content';
 
 const CELLS = 100; // 10 x 10 preloader grid
-const PGRID = 12 * 8; // pixel-dissolve grid between the two products
-
-function Status({ label, live }: { label: string; live?: boolean }) {
-  return (
-    <span className={`status${live ? ' status--live' : ''}`}>
-      <span className="status__dot" aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
 
 export function Landing() {
   const root = useRef<HTMLDivElement>(null);
   const pixel = useRef({ px: 1 });
   const vision = useRef({ p: 0 });
   const cyl = useRef({ p: 0 });
-  const prodTrigger = useRef<ScrollTrigger | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [detail, setDetail] = useState<null | 'aak' | 'swa'>(null);
-
-  /** Move the pinned product stage to scene 0 or 1. */
-  const goScene = (e: React.MouseEvent, i: 0 | 1) => {
-    const st = prodTrigger.current;
-    if (!st) return; // stacked layout: the plain anchor already works
-    e.preventDefault();
-    const at = st.start + (st.end - st.start) * (i === 0 ? 0.12 : 0.86);
-    const l = getLenis();
-    if (l) l.scrollTo(at, { duration: 1.6 });
-    else window.scrollTo({ top: at });
-  };
-
-  useEffect(() => {
-    const d = dialog.current;
-    if (!d) return;
-    if (detail && !d.open) { d.showModal(); lockScroll(); }
-    if (!detail && d.open) d.close();
-    const onClose = () => { if (detail) { setDetail(null); unlockScroll(); } };
-    d.addEventListener('close', onClose);
-    return () => d.removeEventListener('close', onClose);
-  }, [detail]);
 
   useGSAP(
     () => {
@@ -64,7 +30,7 @@ export function Landing() {
       const cleanups: (() => void)[] = [];
       let dead = false;
 
-      /* ---------- preloader: pixels fill, the block expands to the screen, then dissolves into the hero ---------- */
+      /* ---------- preloader: plays once on fresh visit to / (skipped when returning from subpages or jumping to a hash) ---------- */
       const pre = q('[data-pre]')[0] as HTMLElement;
       const box = q('[data-prebox]')[0] as HTMLElement;
       const cells = gsap.utils.shuffle(q('[data-cell]'));
@@ -76,13 +42,21 @@ export function Landing() {
       const doc = document.documentElement;
       const loaded = () => doc.removeAttribute('data-loading');
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      window.scrollTo(0, 0);
 
-      if (reduce) {
+      const initialHash = window.location.hash;
+      const skipPreloader = reduce || hasSeenPreloader() || Boolean(initialHash);
+
+      if (skipPreloader) {
         gsap.set(pre, { display: 'none' });
         px.px = 1;
         loaded();
+        unlockScroll();
+        if (!initialHash) {
+          window.scrollTo(0, 0);
+          getLenis()?.scrollTo(0, { immediate: true, force: true });
+        }
       } else {
+        window.scrollTo(0, 0);
         window.setTimeout(loaded, 12000); // failsafe: never leave the page locked
         px.px = 48;
         gsap.set(word.chars, { yPercent: 120 });
@@ -101,7 +75,17 @@ export function Landing() {
           window.setTimeout(res, 3500);
         });
 
-        const tl = gsap.timeline({ paused: true, onComplete: () => { gsap.set(pre, { display: 'none' }); loaded(); window.scrollTo(0, 0); getLenis()?.scrollTo(0, { immediate: true, force: true }); unlockScroll(); } });
+        const tl = gsap.timeline({
+          paused: true,
+          onComplete: () => {
+            markPreloaderSeen();
+            gsap.set(pre, { display: 'none' });
+            loaded();
+            window.scrollTo(0, 0);
+            getLenis()?.scrollTo(0, { immediate: true, force: true });
+            unlockScroll();
+          },
+        });
         tl.to(load, {
           p: 1, duration: 1.7, ease: 'power2.inOut',
           onUpdate: () => {
@@ -204,30 +188,6 @@ export function Landing() {
         });
       }
 
-      /* ---------- products: one pinned stage, scene 1 dissolves into scene 2 in pixel blocks ---------- */
-      if (!reduce) {
-        mm.add('(min-width: 900px)', () => {
-          const scenes = q('[data-scene]');
-          const grid = gsap.utils.shuffle(q('[data-pcell]'));
-          gsap.set(scenes[1], { autoAlpha: 0 });
-          gsap.set(grid, { autoAlpha: 0 });
-          const tl = gsap.timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: {
-              trigger: q('[data-prodstage]')[0], start: 'top top', end: '+=260%', pin: true, scrub: 0.4, invalidateOnRefresh: true,
-              onRefresh: (st) => { prodTrigger.current = st; },
-            },
-          });
-          tl.to({}, { duration: 0.28 })
-            .to(grid, { autoAlpha: 1, duration: 0.001, stagger: { amount: 0.2, from: 'random' } }, 0.28)
-            .set(scenes[0], { autoAlpha: 0 }, 0.5)
-            .set(scenes[1], { autoAlpha: 1 }, 0.5)
-            .to(grid, { autoAlpha: 0, duration: 0.001, stagger: { amount: 0.2, from: 'random' } }, 0.52)
-            .to({}, { duration: 0.28 }, 0.74);
-          return () => { prodTrigger.current = null; };
-        });
-      }
-
       /* ---------- research vision: scroll drives the visualisation through five stages ---------- */
       const vWords = new SplitText(q('[data-vwords]')[0], { type: 'words' });
       const stages = q('[data-stage]');
@@ -268,9 +228,25 @@ export function Landing() {
       }
 
       ScrollTrigger.sort();
-      window.requestAnimationFrame(() => ScrollTrigger.refresh());
+      const rafId = window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        if (initialHash) {
+          if (initialHash === '#overview') {
+            const st = ScrollTrigger.getById('hero');
+            if (st) scrollToTarget(st.start + (st.end - st.start) * 0.72, 0);
+          } else {
+            scrollToTarget(initialHash, 0);
+          }
+        }
+      });
 
-      return () => { cleanups.forEach((f) => f()); mm.revert(); ScrollTrigger.refresh(); unlockScroll(); };
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        cleanups.forEach((f) => f());
+        mm.revert();
+        ScrollTrigger.refresh();
+        unlockScroll();
+      };
     },
     { scope: root },
   );
@@ -307,8 +283,6 @@ export function Landing() {
           </div>
         </section>
 
-        {/* ============ OVERVIEW ============ */}
-
         {/* ============ CAPABILITIES: stacking panels ============ */}
         <section id="capabilities" className="caps" aria-labelledby="caps-h">
           <h2 id="caps-h" data-lines className="sec-title">Research &amp; capabilities</h2>
@@ -327,68 +301,6 @@ export function Landing() {
               </li>
             ))}
           </ol>
-        </section>
-
-        {/* ============ PRODUCTS: pinned stage, pixel dissolve ============ */}
-        <section id="products" className="prod" aria-labelledby="prod-h">
-          <h2 id="prod-h" data-lines className="sec-title">Products</h2>
-          <div data-prodstage className="prodstage">
-            <article id="aakashavani" data-scene className="scene" aria-labelledby="aak-h">
-              <header className="scene__head">
-                <div>
-                  <h3 id="aak-h" className="scene__name">{AAKASHAVANI.name}</h3>
-                  <p className="scene__cat">{AAKASHAVANI.category}</p>
-                </div>
-                <Status label={AAKASHAVANI.status} live />
-              </header>
-              <div className="scene__grid">
-                <div className="scene__text">
-                  <p>{AAKASHAVANI.short}</p>
-                  <ul className="ticks">{AAKASHAVANI.capabilities.slice(0, 4).map((c) => <li key={c}>{c}</li>)}</ul>
-                  <div className="scene__cta">
-                    <button type="button" className="btn btn--solid" onClick={() => setDetail('aak')}>View product preview</button>
-                    <a className="btn" href={mailto('Institutional enquiry: Aakashavani')}>Institutional enquiries</a>
-                  </div>
-                </div>
-                <figure className="scene__viz">
-                  <div className="viz"><Clip src={MEDIA.city} /></div>
-                  <figcaption>Illustrative visualisation of geospatial context. This is not a product screenshot.</figcaption>
-                </figure>
-              </div>
-              <a className="scene__next" href="#swarmic" onClick={(e) => goScene(e, 1)}>Next product: Swarmic</a>
-            </article>
-
-            <article id="swarmic" data-scene className="scene scene--two" aria-labelledby="swa-h">
-              <header className="scene__head">
-                <div>
-                  <h3 id="swa-h" className="scene__name">{SWARMIC.name}</h3>
-                  <p className="scene__cat">{SWARMIC.category}</p>
-                </div>
-                <Status label={SWARMIC.status} />
-              </header>
-              <div className="scene__grid">
-                <div className="scene__text">
-                  <p>{SWARMIC.short}</p>
-                  <ul className="ticks">{SWARMIC.capabilities.slice(0, 4).map((c) => <li key={c}>{c}</li>)}</ul>
-                  <div className="scene__cta">
-                    <button type="button" className="btn btn--solid" onClick={() => setDetail('swa')}>Explore Swarmic</button>
-                    <a className="btn" href={mailto('Collaboration: Swarmic')}>Discuss collaboration</a>
-                  </div>
-                </div>
-                <figure className="scene__viz">
-                  <div className="viz viz--field">
-                    <EntityField mode="swarm" className="viz__canvas" label="Illustration: specialist agents converging on one shared research objective" />
-                  </div>
-                  <figcaption>Illustration of the concept: specialist agents coordinating towards one shared objective.</figcaption>
-                </figure>
-              </div>
-              <a className="scene__next" href="#aakashavani" onClick={(e) => goScene(e, 0)}>Back to Aakashavani</a>
-            </article>
-
-            <div className="pgrid" aria-hidden="true">
-              {Array.from({ length: PGRID }, (_, i) => <span key={i} data-pcell className="pgrid__cell" />)}
-            </div>
-          </div>
         </section>
 
         {/* ============ RESEARCH VISION ============ */}
@@ -441,36 +353,6 @@ export function Landing() {
         </section>
       </div>
       <Footer />
-
-      <dialog ref={dialog} className="preview" aria-labelledby="pv-h" onClick={(e) => { if (e.target === e.currentTarget) setDetail(null); }}>
-        {detail && (() => {
-          const aak = detail === 'aak';
-          const d = aak ? AAKASHAVANI : SWARMIC;
-          return (
-            <div className="preview__in" data-lenis-prevent>
-              <div className="preview__head">
-                <div>
-                  <h2 id="pv-h" className="preview__title">{d.name}</h2>
-                  <p className="scene__cat">{d.category}</p>
-                </div>
-                <Status label={d.status} live={aak} />
-              </div>
-              <div className="viz viz--short">
-                {aak ? <Clip src={MEDIA.city} /> : <EntityField mode="swarm" className="viz__canvas" label="Illustration: specialist agents converging on one shared research objective" />}
-              </div>
-              <p className="preview__note">{aak ? 'Illustrative visualisation of geospatial context, not a screenshot of the product. Approved product demonstrations are shared in institutional briefings.' : 'Illustration of the concept. Swarmic is in development and these capabilities are planned, not deployed.'}</p>
-              {d.body.map((p) => <p key={p} className="preview__p">{p}</p>)}
-              <h3 className="scene__sub">{aak ? 'Capabilities' : 'Planned capabilities'}</h3>
-              <ul className="ticks">{d.capabilities.map((c) => <li key={c}>{c}</li>)}</ul>
-              {aak && (<><h3 className="scene__sub">In development</h3><ul className="ticks ticks--dev">{AAKASHAVANI.inDevelopment.map((c) => <li key={c}>{c}</li>)}</ul></>)}
-              <div className="preview__cta">
-                <a className="btn btn--solid" href={mailto(aak ? 'Institutional briefing: Aakashavani' : 'Collaboration: Swarmic')}>{aak ? 'Institutional enquiries' : 'Discuss collaboration'}</a>
-                <button type="button" className="btn" onClick={() => setDetail(null)}>Close</button>
-              </div>
-            </div>
-          );
-        })()}
-      </dialog>
     </div>
   );
 }

@@ -15,3 +15,6 @@ graphify-out/cache/
 
 out/
 *.tsbuildinfo
+
+.agents/
+AGENTS.md
